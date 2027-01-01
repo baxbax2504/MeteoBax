@@ -1,0 +1,31 @@
+name: Aggiorna e pubblica
+on:
+  push: {branches: [main], paths-ignore: [archivio.json, README.md]}
+  schedule: [{cron: "7,22,37,52 * * * *"}]
+  workflow_dispatch:
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: sito, cancel-in-progress: false}
+jobs:
+  sito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: {name: github-pages, url: "${{ steps.pub.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica i dati della stazione
+        env: {WU_API_KEY: "${{ secrets.WU_API_KEY }}"}
+        run: python3 aggiorna.py
+      - name: Salva l'archivio quando cambia (una volta al giorno)
+        run: |
+          if ! git diff --quiet archivio.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add archivio.json dati.json
+            git commit -m "Archivio aggiornato"
+            git pull --rebase
+            git push
+          fi
+      - run: mkdir _site && cp index.html dati.json archivio.json _site/
+      - uses: actions/upload-pages-artifact@v3
+      - id: pub
+        uses: actions/deploy-pages@v4
