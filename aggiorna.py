@@ -1,4 +1,6 @@
-"""Scarica i dati di MeteoBax da Weather Underground e prepara dati.json e archivio.json.
+"""Scarica i dati di MeteoBax da Weather Underground e prepara dati.json, archivio.json e giorni/.
+
+Con "recupera N" scarica invece il dettaglio di N giornate passate non ancora presenti in giorni/.
 
 La chiave sta nel secret WU_API_KEY del repository: non va mai scritta nei file.
 Senza chiave lo script non tocca nulla e il sito resta con gli ultimi dati salvati.
@@ -12,6 +14,7 @@ STAZIONE = "IMONGR1"
 ROMA = ZoneInfo("Europe/Rome")
 QUI = Path(__file__).parent
 BASE = "https://api.weather.com/v2/pws/"
+GIORNI = QUI / "giorni"  # un file per giornata, con una lettura ogni 15 minuti
 MESI_RECUPERO = 60      # quanto indietro cercare lo storico la prima volta
 
 
@@ -61,12 +64,44 @@ def ogni_quarto(righe):
     return [q[k] for k in sorted(q)]
 
 
+def file_giorno(g):
+    return GIORNI / f"{g}.json"
+
+
+def dettaglio(g):
+    d = chiama("history/all", date=g.strftime("%Y%m%d"))
+    return [lettura(o) for o in (d or {}).get("observations", [])]
+
+
+def salva_giorno(g, righe):
+    """Anche una giornata vuota si salva, così non viene richiesta di nuovo."""
+    GIORNI.mkdir(exist_ok=True)
+    scrivi(file_giorno(g), ogni_quarto([list(r) for r in righe]))
+
+
+def recupera(quanti):
+    """Dalla giornata più recente all'indietro. Se il servizio si ferma, resta ciò che è già arrivato."""
+    tutti = json.loads((QUI / "archivio.json").read_text("utf-8"))["giorni"]
+    mancanti = [d for d in sorted(tutti, reverse=True) if not file_giorno(d).exists()]
+    fatti = 0
+    try:
+        for d in mancanti[:quanti]:
+            g = date.fromisoformat(d)
+            salva_giorno(g, dettaglio(g))
+            fatti += 1
+            time.sleep(2.5)     # limite del servizio: 30 richieste al minuto
+    except SystemExit as e:
+        print(f"::warning::Recupero interrotto: {e}")
+    print(f"{fatti} giornate recuperate, {len(mancanti) - fatti} ancora da scaricare")
+
+
 def adesso_e_24_ore():
     ora = datetime.now(ROMA)
-    righe = []
-    for g in (ora.date() - timedelta(days=1), ora.date()):
-        d = chiama("history/all", date=g.strftime("%Y%m%d"))
-        righe += [lettura(o) for o in (d or {}).get("observations", [])]
+    ieri = ora.date() - timedelta(days=1)
+    righe = dettaglio(ieri)
+    if righe and ora.hour >= 1 and not file_giorno(ieri).exists():
+        salva_giorno(ieri, righe)
+    righe += dettaglio(ora.date())
     c = ((chiama("observations/current") or {}).get("observations") or [None])[0]
     if c:
         m = c["metric"]
@@ -120,6 +155,8 @@ def main():
     if not os.environ.get("WU_API_KEY", "").strip():
         print("::warning::Manca il secret WU_API_KEY: il sito resta con gli ultimi dati salvati")
         return
+    if sys.argv[1:2] == ["recupera"]:
+        return recupera(int(sys.argv[2]))
     ore = adesso_e_24_ore()
     if ore:
         scrivi("dati.json", {"stazione": STAZIONE, "ore": ore})

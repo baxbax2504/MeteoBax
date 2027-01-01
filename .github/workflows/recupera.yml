@@ -1,0 +1,26 @@
+name: Recupera le giornate passate
+# Il servizio concede 1500 richieste al giorno: lo storico arriva un po' alla volta, poi non resta nulla da fare.
+on:
+  push: {branches: [main], paths: [.github/workflows/recupera.yml]}
+  schedule: [{cron: "41 2 * * *"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: recupero, cancel-in-progress: false}
+jobs:
+  recupera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica le giornate mancanti
+        env: {WU_API_KEY: "${{ secrets.WU_API_KEY }}"}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for giro in 1 2 3 4 5 6 7 8 9; do
+            python3 aggiorna.py recupera 100
+            git add giorni
+            git diff --cached --quiet && break
+            git commit -qm "Giornate recuperate"
+            git pull -q --rebase && git push -q
+          done

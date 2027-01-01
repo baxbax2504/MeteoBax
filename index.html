@@ -29,6 +29,7 @@ a{color:var(--cold)}
 .top header{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
 h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}
 .now{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px clamp(24px,5vw,72px);margin-top:clamp(14px,3vh,36px)}
+.top nav{display:flex;gap:8px;margin-top:14px;pointer-events:auto;width:fit-content;max-width:100%}.top nav button,#data{background:#241a38b3;border:1px solid #ffffff59;color:#fff}.top nav button{min-width:44px}#gprima,#gdopo{padding:0;font-size:24px}.top nav button:disabled{opacity:.4;cursor:default}#data{font:500 16px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;border-radius:22px;padding:0 14px;color-scheme:dark}#adesso[aria-pressed=true]{background:#f8f3fa;color:#241a38}
 #t{font-size:clamp(96px,17vw,184px);line-height:.86;font-weight:200;letter-spacing:-.05em}
 #t small{font-size:.4em;vertical-align:.95em;letter-spacing:0}
 .now dl{display:grid;grid-template-columns:repeat(3,auto);gap:10px clamp(18px,3vw,40px);margin:0}
@@ -38,16 +39,20 @@ dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 .ctl output{font-size:20px;font-weight:700}
 #ora{width:100%;height:44px;margin:0;accent-color:var(--hot);cursor:pointer}
 #avviso{margin:0 0 8px;width:fit-content;max-width:none;background:#f8f3fa;color:#241a38;padding:6px 14px;border-radius:10px;font-size:15px}
+@media(max-width:620px){.hero{height:clamp(700px,94svh,800px)}.top{padding-top:16px}.top header{flex-wrap:nowrap}.top header span{font-size:14px}h1{font-size:21px}.top nav{gap:6px}#data{padding:0 10px;flex:1}#adesso{padding:0 12px}#t{font-size:84px}.now{gap:4px 24px}.now dl{gap:6px 16px}dd{font-size:17px}}
 </style>
 <section class="hero" aria-label="Situazione attuale">
 <svg id="scena" aria-hidden="true"></svg>
 <div class="top"><header><h1>MeteoBax</h1><span>Mongrando, Biella · 366 m</span></header>
+<nav aria-label="Scegli la giornata"><button id="gprima" aria-label="Giorno precedente">‹</button><input type="date" id="data" aria-label="Vai a una data"><button id="gdopo" aria-label="Giorno successivo">›</button><button id="adesso">Adesso</button></nav>
 <div class="now"><div id="t"></div><dl id="vals"></dl></div></div>
-<div class="ctl"><p id="avviso" role="status" hidden></p><div><label for="ora">La collina è la temperatura delle ultime 24 ore</label><output id="quando" for="ora"></output></div>
+<div class="ctl"><p id="avviso" role="status" hidden></p><div><label for="ora">La collina è la temperatura <span id="quale">delle ultime 24 ore</span></label><output id="quando" for="ora"></output></div>
 <input type="range" id="ora" min="0" step="1"></div>
 </section>
 
 <style>
+.gst{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:28px 0 8px}.gst small{display:block;color:var(--cold);font-size:14px}
+@media(max-width:620px){.gst{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .mult{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 40px;margin-top:32px}
 .mult h3,.rosa h3{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px}
 .mult h3 b{color:var(--ink)}.mult svg{height:170px;cursor:crosshair;touch-action:pan-y}
@@ -56,6 +61,7 @@ dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 <section class="band" style="padding-top:28px"><div class="in">
 <h2 id="titolo"></h2>
 <p id="storia"></p>
+<div class="rec gst" id="gst"></div>
 <div class="mult" id="mult"></div>
 </div></section>
 
@@ -65,7 +71,7 @@ dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 #giorno{min-height:54px;font-size:18px;margin:10px 0 28px;color:var(--ink);max-width:none}
 .rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);padding-top:24px}
 .rec b{display:block;white-space:nowrap;font-size:clamp(32px,4.4vw,52px);line-height:1;font-weight:200}
-.rec span{color:var(--mut);font-size:15px}
+#record b{font-size:clamp(28px,3.4vw,46px)}.rec span{color:var(--mut);font-size:15px}
 @media(max-width:620px){.rec{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band dic"><div class="in">
@@ -75,7 +81,21 @@ dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 <div class="tabs" id="tabs"></div>
 <svg id="mese" role="img" aria-label="Valori giornalieri del mese"></svg>
 <p id="giorno" aria-live="polite"></p>
+<button id="apri" style="margin:-12px 0 28px">Apri questa giornata</button>
 <div class="rec" id="rec"></div>
+</div></section>
+
+<style>
+.anni{display:grid;gap:18px;margin:28px 0 44px}.anni>div{display:grid;grid-template-columns:64px minmax(0,1fr) 250px;gap:16px;align-items:center}
+.anni b{font-size:20px}.bar{height:30px;border-radius:15px;background:var(--up);position:relative}.bar i{position:absolute;inset-block:0;border-radius:15px}
+.bar u{position:absolute;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;border:1px solid var(--bg)}
+.anni span{color:var(--mut);font-size:15px;line-height:1.35}
+@media(max-width:620px){.anni>div{grid-template-columns:48px minmax(0,1fr)}.anni span{grid-column:2;margin-top:-10px}}
+</style>
+<section class="band"><div class="in">
+<h2 id="tanni"></h2><p>Barra dalla minima alla massima del mese, punto sulla media. Segue il mese scelto sopra.</p>
+<div class="anni" id="anni"></div>
+<h2 id="trec"></h2><div class="rec" id="record" style="border:0"></div>
 </div></section>
 
 <style>
@@ -86,15 +106,15 @@ dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:15px}
 </style>
 <section class="band"><div class="in rosa">
-<div><h2>Da dove ha soffiato</h2><p>Quante letture con vento per ogni direzione nelle ultime 24 ore. Le calme, quando l’anemometro segna zero, non contano.</p><svg id="rosa" viewBox="-170 -170 340 340" role="img" aria-label="Rosa dei venti delle ultime 24 ore"></svg></div>
+<div><h2>Da dove ha soffiato</h2><p>Quante letture con vento per ogni direzione <span id="qrosa">nelle ultime 24 ore</span>. Le calme, quando l’anemometro segna zero, non contano.</p><svg id="rosa" viewBox="-170 -170 340 340" role="img" aria-label="Rosa dei venti delle ultime 24 ore"></svg></div>
 <div><h3>La stazione</h3><table class="staz"><tbody>
-<tr><td>Codice</td><td>IMONGR1</td></tr><tr><td>Posizione</td><td>45,529° N, 8,005° E</td></tr><tr><td>Quota</td><td>366 m</td></tr><tr><td>Alba e tramonto oggi</td><td id="sole"></td></tr><tr><td>Pressione</td><td id="press"></td></tr></tbody></table></div>
+<tr><td>Codice</td><td>IMONGR1</td></tr><tr><td>Posizione</td><td>45,529° N, 8,005° E</td></tr><tr><td>Quota</td><td>366 m</td></tr><tr><td>Alba e tramonto</td><td id="sole"></td></tr><tr><td>Pressione</td><td id="press"></td></tr></tbody></table></div>
 </div></section>
 <footer class="band" style="padding-block:24px"><div class="in"><span id="agg"></span> Fonte: <a href="https://www.wunderground.com/dashboard/pws/IMONGR1">Weather Underground, stazione IMONGR1</a>.</div></footer>
 
 <script>{
 // I dati arrivano da dati.json (ultime 24 ore) e archivio.json (un riepilogo al giorno), scritti da aggiorna.py
-let G=[],L=0,k=0,A={},MESI=[],mi=0,gg=0,tb=0,X0=0,X1=1;
+let VIVO=[],DISP=[],sel=null,K0=0,G=[],L=0,k=0,A={},MESI=[],mi=0,gg=0,tb=0,X0=0,X1=1;
 const $=i=>document.getElementById(i),ok=v=>v!=null;
 const n=(v,d=1)=>ok(v)?v.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−').replace(/^−(0(,0+)?)$/,'$1'):'–';
 const mix=(a,b,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
@@ -131,7 +151,7 @@ function scena(){
  const P=G.map(q=>[x(q.e),y(q.t)]),cr=liscia(P),hz=H*.72;
  const mont=(A,h,off)=>A.map((v,i)=>[i/(A.length-1)*W,hz+off-v*h]);
  const mese=+chiave(g.e).slice(5,7),neve=.2+.8*(Math.cos((mese-1.5)/12*2*Math.PI)+1)/2; // meno neve d'estate
- const m1=mont(AL,H*.3,0),snow=m1.map((p,i)=>[p[0],p[1]+H*neve*(.045+.035*((i*7)%5)/4)*(AL[i]+.2)]);
+ const m1=mont(AL,H*(W<620?.2:.3),0),snow=m1.map((p,i)=>[p[0],p[1]+H*neve*(.045+.035*((i*7)%5)/4)*(AL[i]+.2)]);
  const sx=Math.min(W-54,Math.max(40,x(g.e))),sy=hz-H*.05-Math.max(-3,Math.min(30,e))/30*H*.36;
  let st='';for(let i=0;i<70;i++)st+=`<circle cx="${caso(i)*W}" cy="${caso(i+99)*H*.5}" r="${.6+(i%3)*.4}"/>`;
  const nv=mix('#564f8c','#ffffff',luce*.85),rk=mix('#2c2553',mix('#6f83ad',c[2],.25),luce);
@@ -146,9 +166,9 @@ function scena(){
  <line x1="${P[k][0]}" x2="${P[k][0]}" y1="${P[k][1]}" y2="${base+8}" stroke="#fff" stroke-opacity=".6"/>
  <circle cx="${Math.min(W-10,Math.max(10,P[k][0]))}" cy="${P[k][1]}" r="8" fill="#fff" stroke="#ff7a59" stroke-width="4"/>`;
  $('t').innerHTML=n(g.t)+'<small>°C</small>';
- $('vals').innerHTML=[['Umidità',n(g.u,0)+'%'],['Rugiada',n(g.d)+'°'],['Pioggia del giorno',n(g.p)+' mm'],['Vento',g.v?n(g.v)+' km/h '+dirN(g.dir):ok(g.v)?'calmo':'–'],['Raffica',n(g.r)+' km/h'],['Sole',n(g.s,0)+' W/m²']].map(v=>`<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('');
- const ieri=chiave(g.e)!==chiave(G[L].e);
- $('quando').textContent=(ieri?giorno(g.e)+', ':'')+'ore '+ora(g.e)+(k===L?', ultimo dato':'');$('ora').value=k;$('ora').setAttribute('aria-valuetext','ore '+ora(g.e)+', '+n(g.t)+' gradi');
+ $('vals').innerHTML=[['Umidità',n(g.u,0)+'%'],['Rugiada',n(g.d)+'°'],['Pioggia',n(g.p)+' mm'],['Vento',g.v?n(g.v)+' km/h '+dirN(g.dir):ok(g.v)?'calmo':'–'],['Raffica',n(g.r)+' km/h'],['Sole',n(g.s,0)+' W/m²']].map(v=>`<div><dt>${v[0]}</dt><dd>${v[1]}</dd></div>`).join('');
+ const ieri=!sel&&chiave(g.e)!==chiave(G[L].e);
+ $('quando').textContent=(ieri?giorno(g.e)+', ':'')+'ore '+ora(g.e)+(k===K0?(sel?', massima':', ultimo dato'):'');$('ora').value=k;$('ora').setAttribute('aria-valuetext','ore '+ora(g.e)+', '+n(g.t)+' gradi');
 }
 // assi: passo "tondo" e limiti che contengono i dati
 const asse=(lo,hi,q=4)=>{const s=(hi-lo)/q||1,p=10**Math.floor(Math.log10(s)),d=[1,2,5,10].find(m=>m*p>=s-1e-9)*p,a=Math.floor(lo/d+1e-9)*d,b=Math.max(a+d,Math.ceil(hi/d-1e-9)*d),t=[];for(let v=a;v<=b+d/9;v+=d)t.push(+v.toFixed(6));return t};
@@ -173,18 +193,39 @@ function racconto(){
  // salto di temperatura in un'ora, senza sole, con l'aria che si secca: firma del föhn
  for(const a of G)for(const b of G)if(b.e>a.e&&b.e-a.e<=3660&&b.t-a.t>=4&&a.u-b.u>=20&&!(b.s>10)&&(!f||b.t-a.t>f[1].t-f[0].t))f=[a,b];
  const art=(g,a,b)=>{const o=ora(g.e);return(/^1:/.test(o)?a:b)+o},q=g=>art(g,'all’','alle ');
- $('titolo').textContent=f?`Da ${n(f[0].t)} a ${n(f[1].t)} gradi in un’ora`:pio>=1?`${n(pio)} mm di pioggia in 24 ore`:rf&&rf.r>=35?`Raffiche fino a ${n(rf.r,0)} km/h`:mn.t<0?`Gelata: minima di ${n(mn.t)} gradi`:mx.t>=30?`Caldo: massima di ${n(mx.t)} gradi`:`Tra ${n(mn.t)} e ${n(mx.t)} gradi nelle ultime 24 ore`;
+ $('titolo').textContent=f?`Da ${n(f[0].t)} a ${n(f[1].t)} gradi in un’ora`:pio>=1?`${n(pio)} mm di pioggia`+(sel?'':' in 24 ore'):rf&&rf.r>=35?`Raffiche fino a ${n(rf.r,0)} km/h`:mn.t<0?`Gelata: minima di ${n(mn.t)} gradi`:mx.t>=30?`Caldo: massima di ${n(mx.t)} gradi`:`Tra ${n(mn.t)} e ${n(mx.t)} gradi`+(sel?'':' nelle ultime 24 ore');
  $('storia').textContent=(f?`Tra ${art(f[0],'l’','le ')} e ${art(f[1],'l’','le ')} l’umidità è scesa dal ${n(f[0].u,0)} al ${n(f[1].u,0)}%. Aria che si scalda e si secca insieme, senza sole, è il comportamento tipico del föhn. `:'')
- +`Nelle ultime 24 ore la minima è stata di ${n(mn.t)} °C ${q(mn)} e la massima di ${n(mx.t)} °C ${q(mx)}. ${rf&&rf.r?`La raffica più forte, ${n(rf.r)} km/h, è arrivata ${q(rf)}. `:''}${pio>=.1?`Sono caduti ${n(pio)} mm di pioggia.`:'Non è piovuto.'}`;
- const s=albaTramonto(G[L].e),pr=[...G].reverse().find(g=>ok(g.pr));
+ +`${sel?'Nella giornata':'Nelle ultime 24 ore'} la minima è stata di ${n(mn.t)} °C ${q(mn)} e la massima di ${n(mx.t)} °C ${q(mx)}. ${rf&&rf.r?`La raffica più forte, ${n(rf.r)} km/h, è arrivata ${q(rf)}. `:''}${pio>=.1?`Sono caduti ${n(pio)} mm di pioggia.`:'Non è piovuto.'}`;
+ const s=albaTramonto(G[sel?L>>1:L].e),pr=[...G].reverse().find(g=>ok(g.pr));
  $('sole').textContent=s.length===2?ora(s[0])+' e '+ora(s[1]):'–';$('press').textContent=pr?n(pr.pr)+' hPa':'non trasmessa';
  const Q=W16.map((_,i)=>G.filter(g=>g.v>0&&ok(g.dir)&&Math.round(g.dir/22.5)%16===i).length),m=Math.max(1,...Q);
  $('rosa').innerHTML=[1,.5].map(r=>`<circle r="${130*r}" fill="none" stroke="#54446f"/>`).join('')+Q.map((v,i)=>{const r=18+112*v/m,p=a=>[Math.sin(a*R)*r,-Math.cos(a*R)*r],a=i*22.5;return v?`<path d="M0,0L${p(a-9)}A${r},${r} 0 0 1 ${p(a+9)}Z" fill="${v===m?'#ff7a59':'#7fd3e6'}"><title>${W16[i]}: ${v} letture</title></path>`:''}).join('')+[['N',0,-142],['E',150,5],['S',0,156],['O',-150,5]].map(v=>`<text x="${v[1]}" y="${v[2]}" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#f8f3fa">${v[0]}</text>`).join('');
- const min=Math.round((Date.now()/1000-G[L].e)/60);
- $('agg').textContent=`Ultima lettura: ${giorno(G[L].e)}, ore ${ora(G[L].e)}. La pagina si aggiorna da sola.`;
- $('avviso').hidden=min<90;$('avviso').textContent=`Dati fermi a ${giorno(G[L].e)}, ore ${ora(G[L].e)}`;
+ statGiorno(mn,mx,rf,pio);
+ const U=VIVO[VIVO.length-1],min=Math.round((Date.now()/1000-U.e)/60);
+ $('agg').textContent=`Ultima lettura: ${giorno(U.e)}, ore ${ora(U.e)}. La pagina si aggiorna da sola.`;
+ $('avviso').hidden=!!sel||min<90;$('avviso').textContent=`Dati fermi a ${giorno(G[L].e)}, ore ${ora(G[L].e)}`;
 }
 
+// numeri della giornata, confronto con il giorno prima e con la media dello stesso periodo negli altri anni
+const sposta=(d,g)=>{const[a,m,x]=d.split('-');return new Date(Date.UTC(a,m-1,+x+g)).toISOString().slice(0,10)};
+const diff=(v,d=1)=>(v>0?'+':'')+n(v,d);
+function statGiorno(mn,mx,rf,pio){
+ const d=sel||chiave(G[L].e),q=sel&&A[sel],me=q?q[1]:G.reduce((s,g)=>s+g.t,0)/G.length,P=sel&&A[sposta(sel,-1)],sl=piu(G,g=>g.s),um=G.filter(g=>ok(g.u));
+ const V=[];for(const a of new Set(Object.keys(A).map(x=>x.slice(0,4))))if(a!==d.slice(0,4))for(let i=-7;i<=7;i++){const x=A[sposta(a+d.slice(4),i)];if(x&&ok(x[1]))V.push(x[1])}
+ const nm=V.length>=30?V.reduce((s,v)=>s+v)/V.length:null,ie=(v,i,u)=>P&&ok(P[i])?`${diff(v-P[i])} ${u} sul giorno prima`:'';
+ const mxv=q?q[0]:mx.t,mnv=q?q[2]:mn.t,pv=q?q[8]:pio,rv=q?q[6]:rf&&rf.r;
+ $('gst').innerHTML=[[n(mxv)+'°','massima, ore '+ora(mx.e),ie(mxv,0,'°C')],[n(mnv)+'°','minima, ore '+ora(mn.e),ie(mnv,2,'°C')],[n(me)+'°','media',ok(nm)?`${diff(me-nm)} °C sulla media del periodo (${n(nm)}°)`:''],[n(pv)+' mm','pioggia',''],[n(rv)+' km/h','raffica massima'+(rf&&rf.r?', ore '+ora(rf.e):''),''],[n(um.length?um.reduce((s,g)=>s+g.u,0)/um.length:null,0)+'%','umidità media',sl?`sole fino a ${n(sl.s,0)} W/m²`:'']].map(v=>`<div><b>${v[0]}</b><span>${v[1]}</span>${v[2]?`<small>${v[2]}</small>`:''}</div>`).join('');
+}
+// stesso mese negli altri anni, e record di tutto l'archivio
+function anni(){
+ const m=MESI[mi].slice(5),Y=MESI.filter(x=>x.endsWith('-'+m)).reverse().map(x=>{const D=Object.keys(A).filter(d=>d.startsWith(x)).map(d=>A[d]),s=i=>D.reduce((t,q)=>t+(q[i]||0),0);return{a:x.slice(0,4),N:D.length,mx:Math.max(...D.map(q=>q[0])),mn:Math.min(...D.map(q=>q[2])),me:s(1)/D.length,pi:s(8),ge:D.filter(q=>q[2]<0).length,ca:D.filter(q=>q[0]>=30).length}});
+ const lo=Math.min(...Y.map(y=>y.mn)),hi=Math.max(...Y.map(y=>y.mx)),p=v=>(v-lo)/(hi-lo||1)*100;
+ $('tanni').textContent=cap(MM[m-1])+' negli anni';
+ $('anni').innerHTML=Y.map(y=>`<div><b>${y.a}</b><div class="bar" title="da ${n(y.mn)} a ${n(y.mx)} °C"><i style="left:${p(y.mn)}%;right:${100-p(y.mx)}%;background:linear-gradient(90deg,${[0,.33,.66,1].map(f=>col(y.mn+(y.mx-y.mn)*f)).join()})"></i><u style="left:${p(y.me)}%"></u></div><span>da ${n(y.mn)} a ${n(y.mx)}°, media ${n(y.me)}°<br>${n(y.pi)} mm${y.ge?', '+y.ge+(y.ge===1?' gelata':' gelate'):y.ca?', '+y.ca+' gg sopra 30°':''}${y.N<new Date(y.a,m,0).getDate()?` (${y.N} giorni di dati)`:''}</span></div>`).join('');
+ const K=Object.keys(A).sort(),F=K.map(d=>({d,m:A[d]})),dt=d=>+d.slice(8)+' '+MM[d.slice(5,7)-1]+' '+d.slice(0,4);
+ $('trec').textContent='Record dal '+K[0].slice(0,4);
+ $('record').innerHTML=[[0,1,'°','massima'],[2,-1,'°','minima'],[6,1,' km/h','raffica'],[8,1,' mm','pioggia in un giorno']].map(([i,s,u,t])=>{const q=piu(F,x=>x.m[i],s);return`<div><b>${n(q.m[i])}${u}</b><span>${t}, ${dt(q.d)}</span></div>`}).join('');
+}
 // archivio: [max, media, min, um max, um media, um min, raffica max, raffica media, pioggia, sole max]
 const T=[['Temperatura',m=>[m[2],m[0],m[1]],'°'],['Umidità',m=>[m[5],m[3],m[4]],'%'],['Raffiche',m=>[0,m[6],m[7]],''],['Pioggia',m=>[0,m[8],null],''],['Sole',m=>[0,m[9],null],'']];
 $('tabs').innerHTML=T.map((t,i)=>`<button id="b${i}" aria-pressed="${!i}">${t[0]}</button>`).join('');
@@ -199,7 +240,7 @@ function cambiaMese(i){
  $('tmese').textContent=cap(nome)+': '+(gel?pl(gel,'giorno di gelo','giorni di gelo')+' e ':caldi?pl(caldi,'giorno','giorni')+' sopra i 30 gradi e ':'')+(pio?n(pio)+' mm di pioggia':'niente pioggia');
  const il=q=>([1].includes(q.d)?'il 1°':[8,11].includes(q.d)?'l’'+q.d:'il '+q.d)+' '+nome;
  $('rec').innerHTML=[[n(mx.m[0])+'°','massima, '+il(mx)],[n(mn.m[2])+'°','minima, '+il(mn)],[n(media)+'°','media del mese'],[n(pio)+' mm',pio?'pioggia, in '+pl(bag.length,'giorno','giorni'):'pioggia']].map(v=>`<div><b>${v[0]}</b><span>${v[1]}</span></div>`).join('');
- gg=mx.d;mese();
+ gg=mx.d;mese();anni();
 }
 function mese(){
  const s=$('mese'),W=s.clientWidth,H=340,t=T[tb],D=dati(),N=nGiorni(),vs=D.flatMap(q=>t[1](q.m)).filter(ok),K=vs.length?asse(Math.min(...vs),tb===1?100:Math.max(tb===3?4:1,...vs)):[0,1],lo=K[0],hi=K[K.length-1];
@@ -209,27 +250,49 @@ function mese(){
  +[1,6,11,16,21,26,...(N>30?[31]:[])].map(d=>`<text x="${x(d)}" y="${H-6}" text-anchor="middle">${d}</text>`).join('')
  +D.map(({d,m})=>{const[a,b,c]=t[1](m);if(!ok(a)||!ok(b))return'';const h=b===0&&a===0?0:Math.max(3,y(a)-y(b));return`${d===gg?`<rect x="${x(d)-bw/2-3}" y="4" width="${bw+6}" height="${H-30}" rx="6" fill="#fff" opacity=".13"/>`:''}<rect x="${x(d)-bw/2}" width="${bw}" y="${y(a)-h}" height="${h}" rx="${Math.min(bw/2,h/2)}" fill="${['url(#tg)','#7fd3e6','#f8f3fa','#6f9dff','#ffe08a'][tb]}"/>${ok(c)?`<circle cx="${x(d)}" cy="${y(c)}" r="${Math.min(4,bw/3)}" fill="${tb===2?'#ff7a59':'#fff'}" stroke="#241a38"/>`:''}`}).join('');
  const q=D.find(q=>q.d===gg);if(!q)return;const[an,me]=MESI[mi].split('-'),m=q.m,sett=new Date(an,me-1,gg).toLocaleDateString('it-IT',{weekday:'long'});
- $('giorno').textContent=`${cap(sett)} ${gg} ${MM[me-1]}: da ${n(m[2])} a ${n(m[0])} °C, umidità media ${n(m[4],0)}%, raffica massima ${n(m[6])} km/h, pioggia ${n(m[8])} mm.`;
+ $('apri').hidden=!DISP.includes(MESI[mi]+'-'+String(gg).padStart(2,'0'));$('giorno').textContent=`${cap(sett)} ${gg} ${MM[me-1]}: da ${n(m[2])} a ${n(m[0])} °C, umidità media ${n(m[4],0)}%, raffica massima ${n(m[6])} km/h, pioggia ${n(m[8])} mm.`;
 }
 $('nomemese').onchange=e=>cambiaMese(MESI.indexOf(e.target.value));$('prima').onclick=()=>cambiaMese(mi-1);$('dopo').onclick=()=>cambiaMese(mi+1);
+
+// giornate: null è la vista in diretta, altrimenti AAAA-MM-GG
+const riga=([e,t,d,u,dir,v,r,p,s,pr])=>({e,t,d,u,dir,v,r,p,s,pr}),memo={};
+function mostra(dati,tieni){
+ const k1=k;G=dati;L=G.length-1;K0=sel?G.indexOf(piu(G,g=>g.t)):L;k=tieni?Math.min(k1,L):K0;X0=G[0].e;X1=Math.max(G[L].e,X0+1);$('ora').max=L;
+ const dt=sel&&giorno(G[L>>1].e),art=dt&&(/^1 /.test(dt)?'del 1° '+dt.slice(2):/^(8|11) /.test(dt)?'dell’'+dt:'del '+dt);
+ $('quale').textContent=sel?art:'delle ultime 24 ore';$('qrosa').textContent=sel?'nella giornata '+art:'nelle ultime 24 ore';
+ const i=sel?DISP.indexOf(sel):DISP.length;$('gprima').disabled=i<1;$('gdopo').disabled=!sel;$('data').value=sel||chiave(VIVO[VIVO.length-1].e);$('adesso').setAttribute('aria-pressed',!sel);
+ racconto();vai(k);
+}
+let giro=0,nota='';
+async function vaiGiorno(d){
+ const g=++giro;
+ if(d&&!DISP.includes(d)){const pr=DISP.filter(x=>x<=d).pop()||DISP[0];if(pr&&pr<=DISP[DISP.length-1]&&d<DISP[DISP.length-1])nota='Dettaglio non disponibile per quella data: mostro la giornata più vicina';if(!pr||d>DISP[DISP.length-1])d=null;else d=pr}
+ if(d&&!memo[d])try{const r=await fetch('giorni/'+d+'.json');if(!r.ok)throw Error(r.status);memo[d]=(await r.json()).map(riga)}catch(e){if(g===giro){$('avviso').hidden=false;$('avviso').textContent='Questa giornata non si è caricata: riprova.'}return}
+ if(g!==giro)return;
+ sel=d;mostra(d?memo[d]:VIVO);if(nota){$('avviso').hidden=false;$('avviso').textContent=nota;nota=''}try{history.replaceState(null,'',d?'#'+d:location.pathname)}catch(e){}
+}
+$('gprima').onclick=()=>vaiGiorno(DISP[(sel?DISP.indexOf(sel):DISP.length)-1]);
+$('gdopo').onclick=()=>vaiGiorno(DISP[DISP.indexOf(sel)+1]||null);
+$('adesso').onclick=()=>vaiGiorno(null);$('data').onchange=e=>e.target.value&&vaiGiorno(e.target.value);
+$('apri').onclick=()=>{vaiGiorno(MESI[mi]+'-'+String(gg).padStart(2,'0'));scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 
 // comandi
 $('ora').oninput=e=>vai(+e.target.value);
 const punta=(s,f)=>['pointermove','pointerdown'].forEach(t=>s.addEventListener(t,e=>{if(!G.length)return;const r=s.getBoundingClientRect();f(e.clientX-r.left,r.width)}));
 punta($('scena'),(x,w)=>vai(vicino(X0+x/w*(X1-X0))));
 C.forEach((c,i)=>punta($('g'+i),(x,w)=>vai(vicino(X0+(x-38)/(w-48)*(X1-X0)))));
-$('scena').addEventListener('pointerleave',e=>e.pointerType==='mouse'&&G.length&&vai(L));
+$('scena').addEventListener('pointerleave',e=>e.pointerType==='mouse'&&G.length&&vai(K0));
 punta($('mese'),(x,w)=>{if(!MESI.length)return;const d=Math.floor((x-40)/(w-44)*nGiorni())+1;if(d!==gg&&dati().some(q=>q.d===d)){gg=d;mese()}});
 
 async function carica(){
  try{
-  const p=async f=>{const r=await fetch(f+'?'+Math.floor(Date.now()/60000));if(!r.ok)throw Error(f);return r.json()},[d,a]=await Promise.all([p('dati.json'),p('archivio.json')]);
-  const ultimo=k===L;
-  G=d.ore.map(([e,t,d,u,dir,v,r,p,s,pr])=>({e,t,d,u,dir,v,r,p,s,pr}));L=G.length-1;if(ultimo||k>L)k=L;X0=G[0].e;X1=Math.max(G[L].e,X0+1);$('ora').max=L;
-  const sel=MESI[mi];A=a.giorni;MESI=[...new Set(Object.keys(A).map(x=>x.slice(0,7)))].sort();
+  const p=async f=>{const r=await fetch(f+'?'+Math.floor(Date.now()/60000));if(!r.ok)throw Error(f);return r.json()},[d,a,x]=await Promise.all([p('dati.json'),p('archivio.json'),p('giorni/indice.json').catch(()=>DISP)]),primo=!VIVO.length,ultimo=k===L;
+  VIVO=d.ore.map(riga);DISP=x;$('data').min=DISP[0]||'';$('data').max=chiave(VIVO[VIVO.length-1].e);
+  const ms=MESI[mi];A=a.giorni;MESI=[...new Set(Object.keys(A).map(x=>x.slice(0,7)))].sort();
   $('nomemese').innerHTML=[...new Set(MESI.map(m=>m.slice(0,4)))].reverse().map(a=>`<optgroup label="${a}">${MESI.filter(m=>m.startsWith(a)).reverse().map(m=>`<option value="${m}">${cap(MM[m.slice(5)-1])} ${a}</option>`).join('')}</optgroup>`).join('');
-  racconto();vai(k);
-  if(!sel||!MESI.includes(sel)){let i=MESI.length-1;if(i>0&&Object.keys(A).filter(x=>x.startsWith(MESI[i])).length<5)i--;cambiaMese(i)}else{const g=gg;cambiaMese(MESI.indexOf(sel));gg=g;mese()}
+  if(!sel)mostra(VIVO,!ultimo);else $('gprima').disabled=DISP.indexOf(sel)<1;
+  const h=location.hash.slice(1);if(primo&&/^\d{4}-\d\d-\d\d$/.test(h))vaiGiorno(h);
+  if(!ms||!MESI.includes(ms)){let i=MESI.length-1;if(i>0&&Object.keys(A).filter(x=>x.startsWith(MESI[i])).length<5)i--;cambiaMese(i)}else{const g=gg;cambiaMese(MESI.indexOf(ms));gg=g;mese()}
  }catch(e){if(!G.length){$('avviso').hidden=false;$('avviso').textContent='Dati non disponibili in questo momento: riprova tra qualche minuto.'}else console.warn(e)}
 }
 let lw='';const ro=new ResizeObserver(()=>{const c=$('scena').clientWidth+'x'+$('scena').clientHeight;if(G.length&&lw!==c){lw=c;scena();grafici();mese()}});ro.observe($('scena'));
