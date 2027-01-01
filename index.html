@@ -60,7 +60,7 @@ dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 </div></section>
 
 <style>
-.dic{background:var(--up)}.mesi{display:flex;align-items:center;gap:14px;margin-bottom:18px;font-size:18px;font-weight:700}.mesi button{width:44px;padding:0;font-size:24px}.mesi button:disabled{opacity:.35;cursor:default}#nomemese{min-width:9em;text-align:center}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.dic{background:var(--up)}.mesi{display:flex;align-items:center;gap:14px;margin-bottom:18px;font-size:18px;font-weight:700}.mesi button{width:44px;padding:0;font-size:24px}.mesi button:disabled{opacity:.35;cursor:default}#nomemese{font:700 18px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
 #mese{height:340px;cursor:pointer}
 #giorno{min-height:54px;font-size:18px;margin:10px 0 28px;color:var(--ink);max-width:none}
 .rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);padding-top:24px}
@@ -69,7 +69,7 @@ dt{font-size:14px}dd{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 @media(max-width:620px){.rec{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band dic"><div class="in">
-<div class="mesi"><button id="prima" aria-label="Mese precedente">‹</button><span id="nomemese"></span><button id="dopo" aria-label="Mese successivo">›</button></div>
+<div class="mesi"><button id="prima" aria-label="Mese precedente">‹</button><select id="nomemese" aria-label="Scegli il mese"></select><button id="dopo" aria-label="Mese successivo">›</button></div>
 <h2 id="tmese"></h2>
 <p>Ogni barra va dalla minima alla massima del giorno, il punto è la media. Tocca un giorno per leggerlo.</p>
 <div class="tabs" id="tabs"></div>
@@ -193,7 +193,7 @@ const dati=()=>Object.keys(A).filter(d=>d.startsWith(MESI[mi])).sort().map(d=>({
 const nGiorni=()=>{const[a,m]=MESI[mi].split('-');return new Date(a,m,0).getDate()};
 function cambiaMese(i){
  mi=i;const D=dati(),[an,m]=MESI[mi].split('-'),nome=MM[m-1];
- $('nomemese').textContent=cap(nome)+' '+an;$('prima').disabled=!mi;$('dopo').disabled=mi===MESI.length-1;
+ $('nomemese').value=MESI[mi];$('prima').disabled=!mi;$('dopo').disabled=mi===MESI.length-1;
  const mx=piu(D,q=>q.m[0]),mn=piu(D,q=>q.m[2],-1),gel=D.filter(q=>ok(q.m[2])&&q.m[2]<0).length,caldi=D.filter(q=>q.m[0]>=30).length,bag=D.filter(q=>q.m[8]>0),pio=bag.reduce((s,q)=>s+q.m[8],0),me=D.filter(q=>ok(q.m[1])),media=me.reduce((s,q)=>s+q.m[1],0)/me.length;
  const pl=(v,s,p)=>v+' '+(v===1?s:p);
  $('tmese').textContent=cap(nome)+': '+(gel?pl(gel,'giorno di gelo','giorni di gelo')+' e ':caldi?pl(caldi,'giorno','giorni')+' sopra i 30 gradi e ':'')+(pio?n(pio)+' mm di pioggia':'niente pioggia');
@@ -211,7 +211,7 @@ function mese(){
  const q=D.find(q=>q.d===gg);if(!q)return;const[an,me]=MESI[mi].split('-'),m=q.m,sett=new Date(an,me-1,gg).toLocaleDateString('it-IT',{weekday:'long'});
  $('giorno').textContent=`${cap(sett)} ${gg} ${MM[me-1]}: da ${n(m[2])} a ${n(m[0])} °C, umidità media ${n(m[4],0)}%, raffica massima ${n(m[6])} km/h, pioggia ${n(m[8])} mm.`;
 }
-$('prima').onclick=()=>cambiaMese(mi-1);$('dopo').onclick=()=>cambiaMese(mi+1);
+$('nomemese').onchange=e=>cambiaMese(MESI.indexOf(e.target.value));$('prima').onclick=()=>cambiaMese(mi-1);$('dopo').onclick=()=>cambiaMese(mi+1);
 
 // comandi
 $('ora').oninput=e=>vai(+e.target.value);
@@ -227,6 +227,7 @@ async function carica(){
   const ultimo=k===L;
   G=d.ore.map(([e,t,d,u,dir,v,r,p,s,pr])=>({e,t,d,u,dir,v,r,p,s,pr}));L=G.length-1;if(ultimo||k>L)k=L;X0=G[0].e;X1=Math.max(G[L].e,X0+1);$('ora').max=L;
   const sel=MESI[mi];A=a.giorni;MESI=[...new Set(Object.keys(A).map(x=>x.slice(0,7)))].sort();
+  $('nomemese').innerHTML=[...new Set(MESI.map(m=>m.slice(0,4)))].reverse().map(a=>`<optgroup label="${a}">${MESI.filter(m=>m.startsWith(a)).reverse().map(m=>`<option value="${m}">${cap(MM[m.slice(5)-1])} ${a}</option>`).join('')}</optgroup>`).join('');
   racconto();vai(k);
   if(!sel||!MESI.includes(sel)){let i=MESI.length-1;if(i>0&&Object.keys(A).filter(x=>x.startsWith(MESI[i])).length<5)i--;cambiaMese(i)}else{const g=gg;cambiaMese(MESI.indexOf(sel));gg=g;mese()}
  }catch(e){if(!G.length){$('avviso').hidden=false;$('avviso').textContent='Dati non disponibili in questo momento: riprova tra qualche minuto.'}else console.warn(e)}
