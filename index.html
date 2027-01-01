@@ -188,14 +188,15 @@ const vicino=m=>G.reduce((b,g,i)=>Math.abs(g.e-m)<Math.abs(G[b].e-m)?i:b,0);
 
 // titolo e racconto delle ultime 24 ore
 function racconto(){
- const mn=piu(G,g=>g.t,-1),mx=piu(G,g=>g.t),rf=piu(G,g=>g.r);let pio=0,f=null;
+ const mn=piu(G,g=>g.t,-1),mx=piu(G,g=>g.t),rf=piu(G,g=>g.r),uf=sel&&A[sel],tx=uf?uf[0]:mx.t,tn=uf?uf[2]:mn.t;let pio=0,f=null;
  G.forEach((g,i)=>{if(i&&ok(g.p)&&ok(G[i-1].p))pio+=g.p>=G[i-1].p?g.p-G[i-1].p:g.p});
  // salto di temperatura in un'ora, senza sole, con l'aria che si secca: firma del föhn
  for(const a of G)for(const b of G)if(b.e>a.e&&b.e-a.e<=3660&&b.t-a.t>=4&&a.u-b.u>=20&&!(b.s>10)&&(!f||b.t-a.t>f[1].t-f[0].t))f=[a,b];
  const art=(g,a,b)=>{const o=ora(g.e);return(/^1:/.test(o)?a:b)+o},q=g=>art(g,'all’','alle ');
- $('titolo').textContent=f?`Da ${n(f[0].t)} a ${n(f[1].t)} gradi in un’ora`:pio>=1?`${n(pio)} mm di pioggia`+(sel?'':' in 24 ore'):rf&&rf.r>=35?`Raffiche fino a ${n(rf.r,0)} km/h`:mn.t<0?`Gelata: minima di ${n(mn.t)} gradi`:mx.t>=30?`Caldo: massima di ${n(mx.t)} gradi`:`Tra ${n(mn.t)} e ${n(mx.t)} gradi`+(sel?'':' nelle ultime 24 ore');
+ if(uf)pio=uf[8]||0;
+ $('titolo').textContent=f?`Da ${n(f[0].t)} a ${n(f[1].t)} gradi in un’ora`:pio>=1?`${n(pio)} mm di pioggia`+(sel?'':' in 24 ore'):rf&&rf.r>=35?`Raffiche fino a ${n(rf.r,0)} km/h`:tn<0?`Gelata: minima di ${n(tn)} gradi`:tx>=30?`Caldo: massima di ${n(tx)} gradi`:`Tra ${n(tn)} e ${n(tx)} gradi`+(sel?'':' nelle ultime 24 ore');
  $('storia').textContent=(f?`Tra ${art(f[0],'l’','le ')} e ${art(f[1],'l’','le ')} l’umidità è scesa dal ${n(f[0].u,0)} al ${n(f[1].u,0)}%. Aria che si scalda e si secca insieme, senza sole, è il comportamento tipico del föhn. `:'')
- +`${sel?'Nella giornata':'Nelle ultime 24 ore'} la minima è stata di ${n(mn.t)} °C ${q(mn)} e la massima di ${n(mx.t)} °C ${q(mx)}. ${rf&&rf.r?`La raffica più forte, ${n(rf.r)} km/h, è arrivata ${q(rf)}. `:''}${pio>=.1?`Sono caduti ${n(pio)} mm di pioggia.`:'Non è piovuto.'}`;
+ +`${sel?'Nella giornata':'Nelle ultime 24 ore'} la minima è stata di ${n(tn)} °C ${q(mn)} e la massima di ${n(tx)} °C ${q(mx)}. ${rf&&rf.r?`La raffica più forte, ${n(rf.r)} km/h, è arrivata ${q(rf)}. `:''}${pio>=.1?`Sono caduti ${n(pio)} mm di pioggia.`:'Non è piovuto.'}`;
  const s=albaTramonto(G[sel?L>>1:L].e),pr=[...G].reverse().find(g=>ok(g.pr));
  $('sole').textContent=s.length===2?ora(s[0])+' e '+ora(s[1]):'–';$('press').textContent=pr?n(pr.pr)+' hPa':'non trasmessa';
  const Q=W16.map((_,i)=>G.filter(g=>g.v>0&&ok(g.dir)&&Math.round(g.dir/22.5)%16===i).length),m=Math.max(1,...Q);
