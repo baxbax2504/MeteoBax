@@ -3,6 +3,7 @@ on:
   push: {branches: [main], paths-ignore: [archivio.json, README.md, "giorni/**", .github/workflows/recupera.yml]}
   schedule: [{cron: "7,22,37,52 * * * *"}]
   workflow_dispatch:
+  workflow_run: {workflows: [Recupera le giornate passate], types: [completed]}
 permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: sito, cancel-in-progress: false}
 jobs:
